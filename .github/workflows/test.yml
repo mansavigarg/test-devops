@@ -10,19 +10,31 @@ jobs:
 
     steps:
       - name: Checkout the code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
-      - name: executing remote ssh commands using password
+      - name: Executing remote SSH commands
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: 3.104.47.97
           username: ubuntu
           key: ${{ secrets.PRIVATE_SSH_KEY }}
           port: 22
-          script: whoami |
-            ls -al |
-            git pull origin main |
-            npm install |
-            pm2 install pm2@latest -g |
-            pm2 start index.js
+          script_stop: true
+          script: |
+            cd ~/test-devops
+
+            # Pull latest code
+            git pull origin main
+
+            # Install Node dependencies
+            npm install
+
+            # Install PM2 globally if not already installed
+            if ! command -v pm2 &> /dev/null; then
+              sudo npm install -g pm2
+            fi
+
+            # Start or restart the server
+            pm2 describe test-devops > /dev/null 2>&1 && pm2 restart test-devops || pm2 start index.js --name test-devops
+
             pm2 status
