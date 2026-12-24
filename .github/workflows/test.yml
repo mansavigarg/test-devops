@@ -12,6 +12,12 @@ jobs:
       - name: Checkout the code
         uses: actions/checkout@v4
 
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24' # Supports exact versions, '22.x', or 'lts/*'
+          cache: 'npm'       # Optional: caches npm, yarn, or pnpm dependencies
+
       - name: Executing remote SSH commands
         uses: appleboy/ssh-action@v1.2.0
         with:
