@@ -19,4 +19,10 @@ jobs:
           username: ubuntu
           key: ${{ secrets.PRIVATE_SSH_KEY }}
           port: 22
-          script: whoami
+          script: whoami |
+            ls -al |
+            git pull origin main |
+            npm install |
+            pm2 install pm2@latest -g |
+            pm2 start index.js
+            pm2 status
